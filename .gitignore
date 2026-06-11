@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Local tooling state
+.claude/
+.vercel/
+
+# OS noise
+.DS_Store
+
+# Logs
+*.log
