@@ -66,6 +66,7 @@ interface StudioState {
   setPreviewOpen: (open: boolean) => void;
   newProduct: () => void;
   startFresh: () => void;
+  startNewSession: (productId: string) => void;
   sendBrief: (productId: string, text: string) => Promise<void>;
   pushToTest: (productId: string) => Promise<void>;
   submitForReview: (productId: string) => Promise<void>;
@@ -90,8 +91,27 @@ function updateProduct(
   return { products: { ...state.products, [id]: fn(state.products[id]) } };
 }
 
+/** Appends to the current (last) session, creating one if needed; the
+ *  first user message titles the session. */
 function pushChat(p: Product, msg: ChatMessage): Product {
-  return { ...p, chat: [...p.chat, msg] };
+  let sessions = p.sessions;
+  if (sessions.length === 0) {
+    sessions = [{ id: uid("sess"), title: "", startedAt: new Date().toISOString(), messages: [] }];
+  }
+  const last = sessions[sessions.length - 1];
+  let title = last.title;
+  if (!title && msg.role === "user" && msg.kind === "text" && msg.text) {
+    title = msg.text.length > 48 ? `${msg.text.slice(0, 48).trimEnd()}…` : msg.text;
+  }
+  const updated = { ...last, title, messages: [...last.messages, msg] };
+  return { ...p, sessions: [...sessions.slice(0, -1), updated] };
+}
+
+/** Rewrites the current session's messages (thinking-line removal etc). */
+function mapCurrentMessages(p: Product, fn: (msgs: ChatMessage[]) => ChatMessage[]): Product {
+  if (p.sessions.length === 0) return p;
+  const last = p.sessions[p.sessions.length - 1];
+  return { ...p, sessions: [...p.sessions.slice(0, -1), { ...last, messages: fn(last.messages) }] };
 }
 
 function defaultPreviewParams(p: Product) {
@@ -212,6 +232,24 @@ export const useStudio = create<StudioState>((set, get) => {
       });
     },
 
+    // Archives the current thread by starting a fresh one; history stays.
+    startNewSession: (productId) => {
+      if (get().assistantBusy[productId]) return;
+      set((s) =>
+        updateProduct(s, productId, (p) => {
+          const last = p.sessions[p.sessions.length - 1];
+          if (last && last.messages.length === 0) return p;
+          return {
+            ...p,
+            sessions: [
+              ...p.sessions,
+              { id: uid("sess"), title: "", startedAt: new Date().toISOString(), messages: [] },
+            ],
+          };
+        })
+      );
+    },
+
     sendBrief: async (productId, text) => {
       const { assistantBusy } = get();
       if (assistantBusy[productId]) return;
@@ -253,10 +291,9 @@ export const useStudio = create<StudioState>((set, get) => {
         );
         await sleep(1300);
         set((s) =>
-          updateProduct(s, productId, (p) => ({
-            ...p,
-            chat: p.chat.filter((m) => m.id !== thinkId),
-          }))
+          updateProduct(s, productId, (p) =>
+            mapCurrentMessages(p, (msgs) => msgs.filter((m) => m.id !== thinkId))
+          )
         );
 
         if (!hasWrites) {
@@ -390,12 +427,13 @@ export const useStudio = create<StudioState>((set, get) => {
 
       // Replace thinking with the plan.
       set((s) =>
-        updateProduct(s, productId, (p) => ({
-          ...p,
-          chat: p.chat
-            .filter((m) => m.id !== thinkingId)
-            .concat({ id: uid("msg"), role: "assistant", kind: "text", text: planMessage(brief) }),
-        }))
+        updateProduct(s, productId, (p) =>
+          mapCurrentMessages(p, (msgs) =>
+            msgs
+              .filter((m) => m.id !== thinkingId)
+              .concat({ id: uid("msg"), role: "assistant", kind: "text", text: planMessage(brief) })
+          )
+        )
       );
       await sleep(900);
 

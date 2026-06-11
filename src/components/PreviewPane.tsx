@@ -7,6 +7,7 @@ import { JURISDICTIONS } from "../data/jurisdictions";
 import { testKeyFor } from "../data/seeds";
 import { Field, Select, Tooltip } from "./primitives";
 import { SkeletonReveal, SlidingTabs, SuccessCheck } from "../lib/transitions";
+import { timeAgo } from "../lib/time";
 
 type PreviewScreen = "gate" | "parent" | "verify";
 type Device = "mobile" | "tablet" | "desktop";
@@ -41,16 +42,6 @@ const DEVICES: Record<
     icon: Monitor,
   },
 };
-
-function timeAgo(iso: string | null): string {
-  if (!iso) return "";
-  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 48) return `${hours}h ago`;
-  return `${Math.round(hours / 24)}d ago`;
-}
 
 function effectiveAge(config: ProductConfig, jurisdictionCode: string, key: string, base: number) {
   const jur = config.jurisdictions.find((j) => j.code === jurisdictionCode);

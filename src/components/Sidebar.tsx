@@ -1,7 +1,43 @@
-import { Plus, ShieldCheck, SquaresFour } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { ArrowCounterClockwise, Plus, ShieldCheck, SquaresFour } from "@phosphor-icons/react";
 import { useStudio } from "../store";
 import type { Product } from "../data/types";
 import { Tooltip } from "./primitives";
+
+/** Two-step reset: arms on first press, auto-disarms, reloads on confirm. */
+function ResetButton() {
+  const [arming, setArming] = useState(false);
+
+  useEffect(() => {
+    if (!arming) return;
+    const t = setTimeout(() => setArming(false), 3500);
+    return () => clearTimeout(t);
+  }, [arming]);
+
+  const onClick = () => {
+    if (!arming) {
+      setArming(true);
+      return;
+    }
+    sessionStorage.removeItem("cs-welcomed");
+    sessionStorage.removeItem("cs-mode");
+    location.reload();
+  };
+
+  return (
+    <button
+      onClick={onClick}
+      className={`pressable mx-2 flex items-center justify-center gap-1.5 rounded-ctl px-2 py-1.5 text-[11.5px] font-[550] transition-colors duration-150 ${
+        arming
+          ? "bg-danger-soft text-danger"
+          : "text-faint hover:bg-surface-2/60 hover:text-muted"
+      }`}
+    >
+      <ArrowCounterClockwise size={12} weight="bold" />
+      {arming ? "Press again to reset everything" : "Reset demo"}
+    </button>
+  );
+}
 
 export function stageLabel(p: Product): { text: string; className: string; dot: string } {
   if (!p.configured) return { text: "Setting up", className: "text-faint", dot: "bg-faint/60" };
@@ -95,10 +131,12 @@ export function Sidebar() {
         </ul>
       </nav>
 
+      <ResetButton />
+
       <button
         onClick={() => setView("plan")}
         aria-current={view === "plan" ? "true" : undefined}
-        className={`pressable m-2 rounded-panel border p-3 text-left transition-colors duration-150 ${
+        className={`pressable m-2 mt-1.5 rounded-panel border p-3 text-left transition-colors duration-150 ${
           view === "plan" ? "border-line-strong bg-surface-2" : "border-line bg-surface-2/50 hover:bg-surface-2"
         }`}
       >

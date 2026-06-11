@@ -4,6 +4,7 @@ import type { Product } from "../data/types";
 import { JURISDICTIONS } from "../data/jurisdictions";
 import { Badge, SectionHeading } from "./primitives";
 import { stageLabel } from "./Sidebar";
+import { timeAgo } from "../lib/time";
 
 /* Deterministic brand-adjacent tile color per product, so logos stay
    stable across renders without storing anything. */
@@ -14,16 +15,6 @@ function tileGradient(id: string): string {
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const c = TILE_COLORS[h % TILE_COLORS.length];
   return `linear-gradient(135deg, ${c}, color-mix(in oklab, ${c} 55%, #06050f))`;
-}
-
-function timeAgo(iso: string | null): string {
-  if (!iso) return "";
-  const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins} min ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 48) return `${hours}h ago`;
-  return `${Math.round(hours / 24)}d ago`;
 }
 
 function ProductCard({ p, onOpen }: { p: Product; onOpen: () => void }) {

@@ -75,6 +75,18 @@ export interface ChatMessage {
   suggestions?: { label: string; action: "preview" | "push-test" | "configure" }[];
 }
 
+/**
+ * One conversation thread with the assistant. The last session in a
+ * product's list is the current one; everything before it is history.
+ */
+export interface ChatSession {
+  id: string;
+  /** first user message, truncated; empty until the first message lands */
+  title: string;
+  startedAt: string;
+  messages: ChatMessage[];
+}
+
 export interface Product {
   id: string;
   config: ProductConfig;
@@ -90,7 +102,7 @@ export interface Product {
   /** whether the product consumed a subscription slot */
   consumesSubscription: boolean;
   receipts: Receipt[];
-  chat: ChatMessage[];
+  sessions: ChatSession[];
   configured: boolean;
 }
 

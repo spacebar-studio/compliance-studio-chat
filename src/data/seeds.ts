@@ -1,4 +1,14 @@
-import type { Product, Permission, JurisdictionConfig, AssuranceMethod, ConsentMethod } from "./types";
+import type {
+  Product,
+  ProductConfig,
+  Permission,
+  JurisdictionConfig,
+  AssuranceMethod,
+  ConsentMethod,
+  ChatMessage,
+  ChatSession,
+  Receipt,
+} from "./types";
 import { JURISDICTIONS, PERMISSION_LIBRARY } from "./jurisdictions";
 
 let idCounter = 0;
@@ -30,6 +40,147 @@ export function jurisdictionFromLibrary(code: string, permissionKeys: string[]):
   return { code, consentAge: info.consentAge, overrides, note: info.note };
 }
 
+/**
+ * Builds a believable assistant history for a seeded product from its own
+ * config: an "Initial setup" session whose receipts mirror what sendBrief
+ * would have written, plus optional later change-request sessions. Keeps
+ * the returning-user demo honest — every receipt matches the config.
+ */
+function fabricateHistory(args: {
+  config: ProductConfig;
+  startedAt: string;
+  initialMarkets: string[];
+  later: { startedAt: string; userText: string; markets: string[] }[];
+}): { receipts: Receipt[]; sessions: ChatSession[] } {
+  const { config } = args;
+  const receipts: Receipt[] = [];
+  const sessions: ChatSession[] = [];
+  let rev = 0;
+  let t = 0;
+  const tick = () => new Date((t += 60_000)).toISOString();
+
+  const session = (
+    title: string,
+    startedAt: string,
+    build: (
+      push: (m: Omit<ChatMessage, "id">) => void,
+      write: (tool: string, summary: string, payload: Record<string, unknown>) => void
+    ) => void
+  ) => {
+    t = new Date(startedAt).getTime();
+    const messages: ChatMessage[] = [];
+    const push = (m: Omit<ChatMessage, "id">) => messages.push({ id: uid("msg"), ...m });
+    const write = (tool: string, summary: string, payload: Record<string, unknown>) => {
+      const r: Receipt = {
+        id: uid("rcpt"),
+        tool,
+        summary,
+        payload,
+        status: "confirmed",
+        revision: ++rev,
+        at: tick(),
+      };
+      receipts.push(r);
+      push({ role: "assistant", kind: "receipt", receiptId: r.id });
+    };
+    build(push, write);
+    sessions.push({ id: uid("sess"), title, startedAt, messages });
+  };
+
+  const writeJurisdiction = (
+    write: (tool: string, summary: string, payload: Record<string, unknown>) => void,
+    code: string
+  ) => {
+    const j = config.jurisdictions.find((x) => x.code === code)!;
+    const info = JURISDICTIONS[code];
+    write(
+      "save_jurisdiction",
+      `${info.name}: consent at ${j.consentAge}${
+        j.overrides.length
+          ? `, ${j.overrides.length} override${j.overrides.length === 1 ? "" : "s"}`
+          : ""
+      }`,
+      {
+        jurisdiction: code,
+        regulation: info.regulation,
+        digital_consent_age: j.consentAge,
+        overrides: j.overrides.map((o) => ({ permission: o.permissionKey, min_age: o.minAge })),
+      }
+    );
+  };
+
+  const audience = config.baseline.audience === "mixed" ? "mixed-audience" : config.baseline.audience;
+  const nPerms = config.permissions.length;
+
+  session("Initial setup", args.startedAt, (push, write) => {
+    push({ role: "user", kind: "text", text: config.description });
+    push({
+      role: "assistant",
+      kind: "text",
+      text:
+        `${config.name} reads as a ${audience} ${config.category.toLowerCase()} launching in ` +
+        `${args.initialMarkets.map((c) => JURISDICTIONS[c].name).join(", ")}. I'll write the baseline, ` +
+        `register ${nPerms} permission${nPerms === 1 ? "" : "s"}, and add overrides where a market ` +
+        `is stricter. Each write lands below as a receipt you can inspect.`,
+    });
+    write("save_product", `Created ${config.name}`, {
+      name: config.name,
+      category: config.category,
+      description: config.description,
+    });
+    write(
+      "set_compliance_baseline",
+      `${audience.charAt(0).toUpperCase() + audience.slice(1)} baseline, ${config.baseline.ageAssurance} age assurance`,
+      {
+        audience: config.baseline.audience,
+        default_consent_age: config.baseline.defaultConsentAge,
+        age_assurance: config.baseline.ageAssurance,
+        ...(config.baseline.ageAssurance === "verified"
+          ? {
+              assurance_method: config.baseline.assuranceMethod,
+              assurance_confidence: config.baseline.assuranceConfidence,
+            }
+          : {}),
+        consent_method: config.baseline.consentMethod,
+      }
+    );
+    write("save_permissions", `Registered ${nPerms} permission${nPerms === 1 ? "" : "s"}`, {
+      permissions: config.permissions.map((x) => ({
+        key: x.key,
+        min_age: x.minAge,
+        managed_by: x.managedBy,
+      })),
+    });
+    for (const code of args.initialMarkets) writeJurisdiction(write, code);
+    push({
+      role: "assistant",
+      kind: "summary",
+      text:
+        `The draft is ready: a ${audience} baseline, ${nPerms} registered permission${nPerms === 1 ? "" : "s"}, ` +
+        `and per-market overrides grounded in neimo. This is a reviewed draft to inspect and edit, not legal advice.`,
+    });
+  });
+
+  for (const l of args.later) {
+    const names = l.markets.map((c) => JURISDICTIONS[c].name).join(", ");
+    session(l.userText, l.startedAt, (push, write) => {
+      push({ role: "user", kind: "text", text: l.userText });
+      for (const code of l.markets) writeJurisdiction(write, code);
+      push({
+        role: "assistant",
+        kind: "summary",
+        text: `Done: ${names} added with neimo-grounded overrides. The draft moved on, so push to Test when you're ready and check the preview against your strictest market.`,
+      });
+    });
+  }
+
+  // Seeded threads are history; the product opens on a fresh session so
+  // new requests never append to an archived conversation.
+  sessions.push({ id: uid("sess"), title: "", startedAt: new Date().toISOString(), messages: [] });
+
+  return { receipts, sessions };
+}
+
 function seedProduct(p: {
   id: string;
   name: string;
@@ -50,6 +201,9 @@ function seedProduct(p: {
   reviewStatus?: Product["reviewStatus"];
   liveVersion?: number | null;
   consumesSubscription?: boolean;
+  /** when set, fabricates assistant history starting at this ISO time */
+  historyStart?: string;
+  laterSessions?: { startedAt: string; userText: string; markets: string[] }[];
 }): Product {
   const config = {
     name: p.name,
@@ -66,6 +220,16 @@ function seedProduct(p: {
     permissions: p.permissionKeys.map(permissionFromLibrary),
     jurisdictions: p.markets.map((m) => jurisdictionFromLibrary(m, p.permissionKeys)),
   };
+  const later = p.laterSessions ?? [];
+  const laterMarkets = new Set(later.flatMap((l) => l.markets));
+  const history = p.historyStart
+    ? fabricateHistory({
+        config,
+        startedAt: p.historyStart,
+        initialMarkets: p.markets.filter((m) => !laterMarkets.has(m)),
+        later,
+      })
+    : { receipts: [], sessions: [] };
   return {
     id: p.id,
     config,
@@ -82,8 +246,8 @@ function seedProduct(p: {
     reviewStatus: p.reviewStatus ?? "none",
     liveVersion: p.liveVersion ?? null,
     consumesSubscription: p.consumesSubscription ?? false,
-    receipts: [],
-    chat: [],
+    receipts: history.receipts,
+    sessions: history.sessions,
     configured: true,
   };
 }
@@ -113,7 +277,7 @@ export function blankProduct(): Product {
     liveVersion: null,
     consumesSubscription: false,
     receipts: [],
-    chat: [],
+    sessions: [],
     configured: false,
   };
 }
@@ -133,6 +297,14 @@ export const SEED_PRODUCTS: Product[] = [
     draftVersion: 4,
     serverRevision: 9,
     testVersion: 4,
+    historyStart: "2026-06-05T14:02:00Z",
+    laterSessions: [
+      {
+        startedAt: "2026-06-08T16:20:00Z",
+        userText: "Add Australia as a launch market",
+        markets: ["AU"],
+      },
+    ],
   }),
   seedProduct({
     id: "skyforge",
@@ -146,6 +318,7 @@ export const SEED_PRODUCTS: Product[] = [
     markets: ["BR", "GB", "AU"],
     draftVersion: 2,
     serverRevision: 5,
+    historyStart: "2026-06-09T10:15:00Z",
   }),
   seedProduct({
     id: "pixie",
@@ -165,6 +338,7 @@ export const SEED_PRODUCTS: Product[] = [
     reviewVersion: 6,
     reviewStatus: "pending",
     consumesSubscription: true,
+    historyStart: "2026-06-03T09:30:00Z",
   }),
   seedProduct({
     id: "cartly",
@@ -184,6 +358,14 @@ export const SEED_PRODUCTS: Product[] = [
     reviewStatus: "approved",
     liveVersion: 11,
     consumesSubscription: true,
+    historyStart: "2026-05-28T11:00:00Z",
+    laterSessions: [
+      {
+        startedAt: "2026-06-02T15:40:00Z",
+        userText: "Add Germany as a launch market",
+        markets: ["DE"],
+      },
+    ],
   }),
 ];
 

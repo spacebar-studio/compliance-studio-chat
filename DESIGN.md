@@ -53,7 +53,8 @@ Radius system: 8px for controls and inputs, 12px for panels/cards, full-pill for
 - **Lifecycle rail:** four stages with per-stage version stamps. Confirmed-only advancement; in-flight stage shows progress (save → promote → confirm), never optimism.
 - **Device preview:** device frame rendering the configured test-environment surfaces; a compact segmented control switches between the three end-user screens (age gate, guardian approval, age verification methods) and an icon group switches the device (mobile, tablet, desktop; the bezel tweens size over 300ms ease-in-out). Desktop renders the widget as a centered card behind browser chrome, the way the hosted web flow ships. Flow-aware params (jurisdiction, test age); skeleton + "propagating" poll state after a push; screen switches cross-blur (240ms).
 - **Inspector sections:** baseline, permissions, jurisdictions; label-above inputs, dirty-state bar with Save, conflict state surfaces "someone changed this, reload" inline.
-- **Assistant chat:** plain message stream, shimmer "thinking" state, receipts inline in the stream; "reviewed draft, not legal advice" framing pinned to summaries.
+- **Assistant chat:** plain message stream, shimmer "thinking" state, receipts inline in the stream; "reviewed draft, not legal advice" framing pinned to summaries. Conversations are organized into sessions: earlier sessions collapse into titled, dated accordion cards above a "Current session" divider (each expands inline, read-only, with its receipts), a quiet "New session" action archives the live thread, and seeded products ship with believable history whose receipts match their config.
+- **Reset demo:** a quiet two-step button above the plan card (arm → confirm within 3.5s) that clears the per-tab choice and reloads to the welcome cover.
 - Every interactive component ships default / hover / focus / active / disabled / loading / error states. Skeletons over spinners; empty states teach the loop.
 
 ## Motion

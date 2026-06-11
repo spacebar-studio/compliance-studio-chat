@@ -133,12 +133,33 @@ await page.keyboard.press("Enter");
 await page.waitForTimeout(4200);
 await shot(page, "16-change-request");
 
+// 9b. Session history: expand the seeded "Initial setup" thread
+await page.getByRole("button", { name: /Initial setup/ }).click();
+await page.waitForTimeout(500);
+await shot(page, "16b-history-expanded");
+await page.getByRole("button", { name: /Initial setup/ }).click();
+await page.waitForTimeout(300);
+
+// 9c. Archive the current thread by starting a new session
+await page.getByRole("button", { name: "New session" }).click();
+await page.waitForTimeout(500);
+await shot(page, "16c-new-session");
+
 // 10. Narrow viewport: preview overlay
 await page.setViewportSize({ width: 1100, height: 800 });
 await page.waitForTimeout(300);
 await page.getByRole("button", { name: "Show preview" }).click();
 await page.waitForTimeout(600);
 await shot(page, "17-narrow-overlay");
+await page.keyboard.press("Escape");
+await page.waitForTimeout(400);
+
+// 10b. Reset demo: two-step confirm, reload, welcome cover returns
+await page.getByRole("button", { name: "Reset demo" }).click();
+await page.waitForTimeout(300);
+await page.getByRole("button", { name: /Press again to reset/ }).click();
+await page.waitForTimeout(1500);
+await shot(page, "18-after-reset");
 
 // 11. Fresh-user path: empty workspace, brief -> Test -> Review -> Live
 const ctx2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });
