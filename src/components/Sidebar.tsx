@@ -2,7 +2,50 @@ import { useEffect, useState } from "react";
 import { ArrowCounterClockwise, Plus, ShieldCheck, SquaresFour } from "@phosphor-icons/react";
 import { useStudio } from "../store";
 import type { Product } from "../data/types";
+import { EXPLORATIONS_ENABLED } from "../lib/flags";
 import { Tooltip } from "./primitives";
+
+export const UI_VERSIONS = [
+  { id: "v1", name: "Studio", desc: "Chat, inspector, and live preview" },
+  { id: "v2", name: "Workbench", desc: "Chat dock + build, configure, preview" },
+  { id: "v25", name: "Workbench 2.5", desc: "Chat playground + editable record" },
+  { id: "v3", name: "Agent", desc: "The studio inside your own agent" },
+  { id: "v4", name: "Manifest", desc: "Config as code: edit, plan, apply" },
+] as const;
+
+/** Switch between product-experience explorations; state carries over. */
+function VersionSwitcher() {
+  const uiVersion = useStudio((s) => s.uiVersion);
+  const setUiVersion = useStudio((s) => s.setUiVersion);
+  const active = UI_VERSIONS.find((v) => v.id === uiVersion) ?? UI_VERSIONS[0];
+
+  return (
+    <div className="mx-2 mb-1 rounded-panel border border-line bg-surface-2/40 p-2.5">
+      <p className="px-0.5 text-[11px] font-[550] text-muted">Explorations</p>
+      <div className="mt-2 flex gap-1" role="group" aria-label="Product experience version">
+        {UI_VERSIONS.map((v) => (
+          <Tooltip key={v.id} tip={v.name} className="flex-1">
+            <button
+              onClick={() => setUiVersion(v.id)}
+              aria-pressed={uiVersion === v.id}
+              aria-label={`${v.id} · ${v.name}`}
+              className={`pressable w-full rounded-[7px] py-1.5 text-[11.5px] font-[600] transition-colors duration-150 ${
+                uiVersion === v.id
+                  ? "bg-primary-soft text-primary-strong"
+                  : "text-faint hover:bg-surface-2 hover:text-muted"
+              }`}
+            >
+              {v.id === "v25" ? "v2.5" : v.id}
+            </button>
+          </Tooltip>
+        ))}
+      </div>
+      <p className="mt-2 px-0.5 text-[10.5px] leading-snug text-faint">
+        {active.name} — {active.desc.toLowerCase()}
+      </p>
+    </div>
+  );
+}
 
 /** Two-step reset: arms on first press, auto-disarms, reloads on confirm. */
 function ResetButton() {
@@ -21,6 +64,7 @@ function ResetButton() {
     }
     sessionStorage.removeItem("cs-welcomed");
     sessionStorage.removeItem("cs-mode");
+    sessionStorage.removeItem("cs-ui-version");
     location.reload();
   };
 
@@ -131,6 +175,7 @@ export function Sidebar() {
         </ul>
       </nav>
 
+      {EXPLORATIONS_ENABLED ? <VersionSwitcher /> : null}
       <ResetButton />
 
       <button

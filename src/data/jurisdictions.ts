@@ -97,44 +97,113 @@ export const JURISDICTIONS: Record<string, JurisdictionInfo> = {
   },
 };
 
-export const PERMISSION_LIBRARY: Record<
-  string,
-  { name: string; description: string; defaultAge: number; managedBy: "guardian" | "user" }
-> = {
+export interface PermissionDef {
+  name: string;
+  description: string;
+  defaultAge: number;
+  managedBy: "guardian" | "user";
+  category: "Social" | "Communication" | "Commerce" | "Advertising";
+}
+
+/** Mirrors the k-ID permission catalog; descriptions use the trusted-adult wording. */
+export const PERMISSION_LIBRARY: Record<string, PermissionDef> = {
   chat: {
     name: "Text & voice chat",
-    description: "Open communication with other players",
+    description: "Your child can communicate with other players by text and voice",
     defaultAge: 13,
     managedBy: "guardian",
+    category: "Communication",
+  },
+  "online-multiplayer": {
+    name: "Online multiplayer",
+    description: "Your child can interact with one or more other users online",
+    defaultAge: 13,
+    managedBy: "guardian",
+    category: "Social",
+  },
+  leaderboards: {
+    name: "Leaderboards & rankings",
+    description: "Your child can appear on competitive leaderboards, where their username may be visible to others",
+    defaultAge: 13,
+    managedBy: "guardian",
+    category: "Social",
+  },
+  "join-groups": {
+    name: "Join groups",
+    description: "Your child can join persistent user groups, such as guilds or clans",
+    defaultAge: 13,
+    managedBy: "guardian",
+    category: "Social",
+  },
+  "public-profile": {
+    name: "Public profile",
+    description: "Your child can create a profile visible to others, which may include personal information",
+    defaultAge: 13,
+    managedBy: "guardian",
+    category: "Social",
+  },
+  "custom-avatar": {
+    name: "Custom avatar",
+    description: "Your child can create an avatar to represent themselves to others",
+    defaultAge: 8,
+    managedBy: "guardian",
+    category: "Social",
+  },
+  "custom-username": {
+    name: "Custom username",
+    description: "Your child can create a unique username visible to others",
+    defaultAge: 13,
+    managedBy: "guardian",
+    category: "Social",
   },
   "ugc-sharing": {
     name: "UGC sharing",
-    description: "Publish user-created content to others",
+    description: "Your child can publish their own creations for others to see",
     defaultAge: 13,
     managedBy: "guardian",
-  },
-  "loot-boxes": {
-    name: "Paid loot boxes",
-    description: "Randomized paid reward mechanics",
-    defaultAge: 18,
-    managedBy: "guardian",
-  },
-  "targeted-ads": {
-    name: "Targeted advertising",
-    description: "Personalized ads based on behavior",
-    defaultAge: 16,
-    managedBy: "guardian",
-  },
-  purchases: {
-    name: "In-app purchases",
-    description: "Direct purchases inside the product",
-    defaultAge: 13,
-    managedBy: "guardian",
+    category: "Social",
   },
   friends: {
     name: "Friends & social graph",
-    description: "Add friends and see presence",
+    description: "Your child can add friends and see who is online",
     defaultAge: 13,
     managedBy: "guardian",
+    category: "Social",
   },
+  "loot-boxes": {
+    name: "Paid loot boxes",
+    description: "Your child can buy randomized reward mechanics with real money",
+    defaultAge: 18,
+    managedBy: "guardian",
+    category: "Commerce",
+  },
+  purchases: {
+    name: "In-app purchases",
+    description: "Your child can make purchases inside the product",
+    defaultAge: 13,
+    managedBy: "guardian",
+    category: "Commerce",
+  },
+  "targeted-ads": {
+    name: "Targeted advertising",
+    description: "Your child may see ads personalized to their behavior",
+    defaultAge: 16,
+    managedBy: "guardian",
+    category: "Advertising",
+  },
+};
+
+export const PERMISSION_CATEGORIES = ["Social", "Communication", "Commerce", "Advertising"] as const;
+
+/** Data elements a product can declare it collects (Data Notices). */
+export const DATA_ELEMENTS: Record<string, string> = {
+  username: "Username",
+  email: "Email address",
+  "device-id": "Device ID",
+  "gameplay-activity": "Gameplay activity",
+  "precise-location": "Precise location",
+  "photos-videos": "Photos & videos",
+  "voice-recordings": "Voice recordings",
+  contacts: "Contacts",
+  "payment-info": "Payment information",
 };

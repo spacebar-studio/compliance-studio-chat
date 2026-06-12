@@ -1,0 +1,138 @@
+00:00:00
+If you're building with AI in 2026, it can be tough to know where to even begin. And so in this video, I want to show you a new business model that most people aren't thinking about that you can follow to build something that can actually get customers and make money. Or if you're building for your own business, to build internal tools that your team will actually use. So in this video, we're going to break down what this new opportunity is, how this business model actually works, and how
+
+00:00:26
+to start building it today. If you don't know me, my name is Chris, and for the last 15 years I've been designing apps and advising startups on product and design. And if you are building with AI and you want to build something you can actually launch to real customers, I've got a community helping people do that, and you can find out more by clicking the link in the description down below. Otherwise, let's jump straight into the video, and I'll show you exactly what this new business model is. So the new
+
+00:00:47
+business model that I'm talking about that you can start building today is agent-native apps. And I've talked about this a little bit before on some other videos, but I want to break down exactly in this video, really really quickly, what agent-native apps actually are, how they work, and give you some examples of other agent-native apps that you can use as inspiration to build your own, and then show you exactly how I would start thinking about finding an idea for an agent-native app that you can start
+
+00:01:12
+building, and actually building it, and launching it to real customers. And so to give you an overview of what an agent-native app actually is, I want to show you two different sides of the same coin here. On the left-hand side here, we have an app with an agent built into it. And this is typically what you would expect from any sort of app where they've kind of integrated AI into their app. Now a good example to kind of show you what this looks like is basically Notion here. So we have the Notion
+
+00:01:40
+desktop app here, and what they did initially with their kind of idea of how they should do AI in Notion, is to basically add AI to Notion. So what you have is this AI kind of agent layer on top of this application here, which it does have all of the context of everything that you have in Notion, but it doesn't have all of your broader context outside of that. It doesn't have context of what you have locally on your computer. It doesn't have context of any of your other projects that you might be
+
+00:02:08
+working on. And so, we have this setup here where you have your application on the outside, kind of that outside layer of this, and then you have your app's agent that runs inside of the application. This is an app plus an agent bolted on, and it has no context of anything outside of that. It doesn't really talk to anything outside of that, although a lot of these tools, including Notion, have actually built-in connectors, so you can connect to other things outside of the actual application, but the way that this works
+
+00:02:36
+is limiting, and it's limiting because you're determined by the agent that lives inside of the app, and not your own agent. And this is important because now, with things like Open Claw and Hermes, people are building their own personal agents trained on their own business context and their own personal context, and people want to be able to bring those agents to whatever application, whatever tool that they're working on, and have the context of everything around that, including their
+
+00:03:05
+personal life, their business, and any other context that they might want to throw in there as well. And so, how does this actually work? Well, this is your agent native app on the right-hand side here. So, this basically inverts this pattern. So, instead of having an app with an agent inside it, you have an agent with an app inside it. And the way that this primarily works is through tools like Cursor and Codex, where you can have your browser running inside of Cursor or inside of Codex. You have on
+
+00:03:33
+the outside your your own agent, your Codex agent or your Cursor agent. Or, and I also think it's going to be an opportunity here and more of an orchestration layer, a user interface that kind of either you've built for yourself to run your own agents in Open Claw or Hermes, or other orchestration interfaces, which a lot of people are building at the moment. Things like paperclip, but the key here is being able to have the app, and this is where web apps are really coming back a little bit as well. Having that app run inside
+
+00:04:02
+of the browser, inside of your agent's application. And so, the benefit of this is that not only can your agent still talk to an interact with this application via MTP or CLI or API, depending on the type of application you're running, but your agent locally also has all of the context that you want to give it about this project, about any other project, about anything in your personal life, any second brain system that you've set up is going to have all of that context to access. And
+
+00:04:31
+so, when it actually uses this application here inside of the in-app browser, it will not only be able to do the exact same things as the app as the agent inside of that app could do, but it also be able to reference all of your all of your local context, all of the context that you want to give it, and also connect to all of your other tools via this agent kind of orchestration layer around the outside. And this is the direction that we're seeing these kind of super apps evolve into. Apps like Codex and Cursor, and less so the
+
+00:05:04
+Claude desktop app because they don't actually have a full browser inside of the Claude desktop app, which I think is a huge mistake on Anthropic's side because this adds a bunch of limitations to that app. And I want to show you a demo of how this actually works with an app that runs inside of Cursor in a second, and I'll show you how to get it set up with Codex as well. But this is the type of app that you can think about building that's going to work with these applications. And if you want to learn
+
+00:05:29
+more about why this is going to be the future of work, I I'm not going to break it down too much here, but I would highly recommend listening to the episode of Lenny's podcast with Dan Shipper from Every, who talks about how the future of knowledge work is going to exist inside of these super apps, inside of these tools like Codex, Cursor, and the Claude desktop app over the next sort of year to 2 years. Everyone doing this kind of knowledge work is going to be moving to these tools. Marketing,
+
+00:05:55
+design, all of these other things outside of Codex are going to sit in these tools like Codex, Cursor, and the Claude desktop app. And so, agent native apps is basically going from using the agent that has been built for that application to bringing my own agent, a bring your own agent approach to software. And this means that you can build apps that don't have agents inside of them. They're just set up for people's own agents to be able to use. And that changes the way that you architect an app. And so, let me jump
+
+00:06:25
+over to Cursor and show you how this works in practice with one of my favorite agent native apps at the moment, Magic Path. Quick break in the video to talk about the sponsor for this video, Xero. I actually use Xero myself for my business, and I wanted to talk about it for two specific reasons. Firstly, because Xero is an incredibly easy platform to use for finances and accounting for small and early-stage businesses to give you visibility of everything to do with your app from in-app payments to invoices and cash
+
+00:06:52
+flow and more. And secondly, because of the Xero app store, which has hundreds of apps so that you can customize your own accounting for your specific business needs. And I know this because one of the students in my coaching program currently is building an app for the Xero app marketplace. Not only is this a great opportunity to build on top of one of these marketplaces for small businesses, but it's also a great way to leverage new AI features inside of your accounting dashboard using these custom
+
+00:07:20
+applications that you can get from the Xero app store to customize to your business even further. And these sorts of marketplaces are places that people often forget to build in and have a lot of opportunity because there is already a built-in audience looking for apps on that platform to solve specific problems for their business. So, if you are looking for for accounting tool for your growing software business, I would highly recommend Xero. You can get 90% off by clicking the link in the description down below. Or if you want
+
+00:07:48
+to build an application for the Xero marketplace, you can head over to Xero developers to find out more information. And with that said, let's get back to the video. So here I have Cursor open and I've just got it running on a project which is using my kind of product OS kind of second brain system, which is something that I'm running inside of my coaching program helping people to build products and give them an operating system to build their entire product across a bunch of different things like design,
+
+00:08:13
+deployment, and the distribution part as well. But for this project, I actually want to do some designs. And so what I'm going to do is I'm going to open the right hand panel inside of Cursor. And instead of going to my browser and navigating to Magic Path or using a design tool as a desktop app like using Figma or using pencil.dev or paper.design, which are also two incredibly powerful design tools that have desktop apps, you can use the desktop apps for those tools. Instead of going to that tool specifically, I'm
+
+00:08:41
+just going to use the design tool inside of the browser in Cursor. And so how we open the browser here is just click on this plus and then go down to browser. You can see this browser option here. You just type in magicpath.ai, go to your Magic Path work workspace. So this is my Magic Path account here and this is a tool that I've only just started using because it works so well in this agent native setup. So you can see I don't have a ton of projects here, but I also wanted to show you how this works
+
+00:09:08
+as well. And you can see down on the bottom left you have a download Mac OS app. This is not what we're going to do. Actually, this is not the way forward I think for one of these tools. And you can see in Magic Path here I've created this eyedropper project here. Now, the way that you give Cursor or Codex access to all of these agent native applications is different depending on the application. So [snorts] for Magic Path, they actually have a CLI which Cursor can access, but you have to also add the agent skill
+
+00:09:37
+into For most of these agent native apps, there is a setup guide for how to install MTP or the API or the CLI into cursor or codex. And so you can have a look at the documentation to be able to do that. And you can see on the right-hand side here, I've got I've actually got the magic path agent here, um which is kind of the route that they were initially taking like, how can they build an agent inside of this application? But I don't actually think this is the way that a lot of people are
+
+00:10:01
+going to use these apps. So we're going to collapse that sidebar so that we basically just like a design tool with some very simple controls on it. On the left-hand side here, we've got like select, image, grab, like shapes, text, and draw. So I can make a bunch of notes here if I wanted to, and highlight different things. Um I'm going to Let's just delete that. But what I want to do here and what I want to show you is how to use the cursor agent to actually interact with this canvas to create a
+
+00:10:27
+design for you based on the context of your project. So inside of this product OS project, I have all of my documentation about this iDropper app that I'm building, including an outline for some of the pages inside of the application. You can see here I've got a rough design for my homepage and my pricing page. And what I'm going to do is I'm going to put in a prompt to use some of this documentation to reference some of the context inside of this project that I have locally, which magic
+
+00:10:52
+path would not have access to in order to design a page for my app. And so let's just put a prompt into cursor to get it to design this for us in magic path using that context. So the prompt that I've added in here says create a design for the following page in my magic path iDropper project. And this outlines the page that I want to build. And it also references my design.md file and some of the brand strategy and the brand identity documentation around iDropper. So we're going to send this
+
+00:11:19
+off to cursor, and I'm just using composer 2.5 for this, so I'm not even using a crazy good model. This is just cursor's own kind of cheap, efficient model that you get a lot of usage out of on even their basic plan. We're going to allow cursor to access these tools. I should have given it more permissions here to actually do that. And what you're going to see in a second is basically cursor being able to use the canvas inside of magic path to design this dashboard page for us inside of
+
+00:11:47
+magic path. And what we can do then, you can see here. So you can see here on the right hand side, cursor is now designing for us inside of magic path. And what we can do after that design is done is we can actually pull that design back into our code base very very easily with the same cursor agent here. So you can explore different component variations, different page variations, and then you can pull those designs straight back from magic path or any other agent native app back into your code base,
+
+00:12:14
+back into your project that you're building locally so that you keep everything all in one place and you don't have to use all of these different agents across all of these different applications. And not only can you do this for things like design, but you can also do this for places where other contexts lives outside of your local folders as well. So I have got cursor connected to notion locally, but I can also open notion in a browser and access any of my notion pages and then get cursor to add and create things in
+
+00:12:43
+notion through the browser view as well. So you can use a lot of other agent native applications. And if you're wondering whether an application that you're building is actually agent native or not, all you have to do is to figure out whether they have an MCP that you can connect to, an API or a CLI that you can use to actually allow your agent to go and do the work in that application for you. And one of the easy ways to check if that is available is inside of codex or cursor is go to this customize
+
+00:13:09
+or marketplace tab here. And that's going to show you all of the applications that it has access to. And by installing these, you're basically going to give your agent access to those applications so that you can open them up inside of the browser, inside of cursor and codex, and see your agent interacting with that application whilst you also work on it as well. And the other benefit of doing this as well is that you can work inside of these tools alongside your agent at the same time.
+
+00:13:34
+And it also gives you very visual feedback immediately of what your agent is actually doing with these applications as it builds them. And you can see here my agent has created this Drift overview for Design Drift um following the design.md design system that I have outlined inside of my code project. You can see that it's very consistent with all of these other the pages that I've got here. And that is because I'm referencing that local context, that local design.md file to actually design these inside of Magic
+
+00:14:04
+Path. I don't have to keep prompting Magic Path to kind of keep things consistent from a design point of view. And I can still inside of Magic Path go to the the code for this page, create variations of this design, or even send this directly back to my agent, or send it to another agent that I'm working with. So, that is how agent native applications work. And creating an agent native application really boils down to giving your application two key things. First is access to context. So, access
+
+00:14:34
+to local markdown files, local code, any assets, visual assets, images, and also having some sort of stored memory, some understanding of the projects that you're working on, and building up that knowledge over time. And then the second part of this is allowing your agent to have connectivity to all of the other tools that you might be using. So, I've got the same bullet points here, but what I mean by this is connectivity to things like Google Drive, any sort of cloud data, tools like Notion, and other
+
+00:15:02
+tool and other tools that have different types of context, like Miro or Magic Path. But there are hundreds and hundreds and hundreds of apps already out there that are agent native in that they have these MTP or CLI connections available for the apps so that your agent can go and use them. And this is really the future of knowledge work. So, how can you actually start building agent native applications today? Well, I've broken this down into five kind of key steps that you can think about to
+
+00:15:30
+figure out firstly, what is the right agent native app idea for you to start building? And second, how to start thinking about the architecture and the plan before you actually build that app and test how it works with people's agents. The first step here is to pick the job to be done. So, what is your app helping you and your agent achieve together? What is the outcome of using your app? For a design tool like Magic Path, it might be that your app allows the user and the agent to collaborate on
+
+00:16:01
+consistent and context-aware design across all of your different projects because it can reference those local design files like design.md and any sort of brand guidelines that you might have inside your project. The second step here is to define how you and your agent will actually work together. What is this shared surface that you're both going to be working on at the same time? And how can you imagine that collaboration? How can you think of that collaboration where both you and your agent are working at the same time in
+
+00:16:29
+order to accomplish that outcome? The third step here is to build for this bring your own agent pattern. Instead of thinking about how do you build an agent inside of your application, think about how you can build an application that agents from anywhere can use. And how your application can actually live inside of a super app like Codex or Cursor so that a user can bring their own agent to that application and then work on it together. The fourth step here is to explore agent native ideas that are relevant to your own expertise.
+
+00:16:59
+So, think about what your expertise, what your knowledge already is. What type of work are you already doing? What projects or hobbies or industries do you have a really deep understanding of? And how can you build an application for that space which is agent native where an where a user's agent can actually work on that surface as well. And then the last and fifth step here is to plan the MCP or the CLI and and the tool list from day one. If you don't know what an MCP or a CLI is, basically an MCP is a
+
+00:17:28
+is a protocol for connecting agents to other tools. And a CLI is a command line interface which your local agents will be able to run because they have access to the terminal and that is your command line interface, basically. It's a tool that lives in your terminal that your agents can control. And that is the way that your agent will actually interact with that application. So for Magic Path, for example, the agent inside of Coda will use the CLI and that will interact with Magic Path through being
+
+00:17:53
+logged into my Magic Path account. So you want to be able to clearly scope how these agents are going to interact with your application and do that right at the beginning of the project so that you understand exactly how how that collaboration is going to work. And then lastly, I just want to give you some agent native app examples and these might be more familiar than you think because they're not that dissimilar to tools that you're already using. But the amazing opportunity that we have right
+
+00:18:16
+now is that there are a bunch of incumbents, a bunch of legacy companies that exist already that people are still doing work in. I'm thinking of tools like Adobe, uh Photoshop, Illustrator, all of those sorts of tools, which are absolutely ready to have an agent native version be created. So some great agent native app examples is Miro. They have just changed their canvas so that they're allowing markdown, mermaid diagrams, HTML prototypes, and all of this shared agent friendly context to
+
+00:18:46
+exist on their canvas so that you have a shared surface with your agents and with your team to be able to access and reference any of that context across your projects. Notion again is a great example. They have an MCP where you can connect to any of your data inside of Notion. Notion runs in a web interface as well so you can access it through the browser inside of Coda X or Cursor, Magic Path or Paper, which have a web interface which you can connect your agent to to be able to design on their
+
+00:19:11
+canvas and explore design directions with your project context and even tools like Google Sheets, which has that connector inside of Cursor and Code X already so that you can access anything in your kind of Google Drive or Google Sheets and reference that data inside of your projects locally as well and give your agent that context from those documents. So, the last thing to kind of think about here is firstly, what surface could you and your agent collaborate on to order in order to achieve something meaningful. And
+
+00:19:40
+secondly, what could you create that would be useful to you and your agent as shared context? And there is a ton of opportunity inside of this space right now because not many people, not many companies are actually thinking about how they bring their application to a user's own agents inside of these super app applications so that you don't have these isolated agents working individually inside of these tools. You actually just have agents that belong to the user and work on the user's projects
+
+00:20:10
+and work inside of the existing application together. So, hopefully that helps you understand a little bit more about what agent native apps are, why this is such a big opportunity right now, how the majority of knowledge work is going to be done in the future inside of these super apps like Code X and Cursor, and how applications actually play a really big part in that. And if you are building with AI or you're interested in building one of these agent native apps, then I have a community helping people build
+
+00:20:36
+applications with AI with over 250 people inside building real applications and launching them to real customers. And if you're interested in finding out more, you can go to school.com/aiapps or click the link in the description down below so that you can build and launch your app idea. If you enjoyed the video, don't forget to like and subscribe. Thank you for watching and I will see you next time.
+

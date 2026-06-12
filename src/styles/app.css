@@ -156,6 +156,24 @@ a:focus-visible {
   }
 }
 
+/* Embedded-app window flash when the agent's write confirms */
+@keyframes agent-pulse {
+  0% {
+    box-shadow: 0 0 0 1px rgb(124 92 252 / 0.7), 0 0 32px rgb(124 92 252 / 0.25);
+  }
+  100% {
+    box-shadow: 0 0 0 1px rgb(124 92 252 / 0), 0 24px 64px -24px rgb(0 0 0 / 0.8);
+  }
+}
+.agent-pulse {
+  animation: agent-pulse 700ms var(--ease-out-strong);
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-pulse {
+    animation: none;
+  }
+}
+
 /* Brand range input (assurance confidence) */
 .cs-range {
   appearance: none;

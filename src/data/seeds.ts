@@ -1,6 +1,7 @@
 import type {
   Product,
   ProductConfig,
+  Baseline,
   Permission,
   JurisdictionConfig,
   AssuranceMethod,
@@ -29,6 +30,8 @@ export function permissionFromLibrary(key: string): Permission {
     description: def.description,
     minAge: def.defaultAge,
     managedBy: def.managedBy,
+    category: def.category,
+    essential: false,
   };
 }
 
@@ -151,6 +154,11 @@ function fabricateHistory(args: {
         managed_by: x.managedBy,
       })),
     });
+    if (config.dataNotices.length > 0) {
+      write("save_data_notices", `Declared ${config.dataNotices.length} data element${config.dataNotices.length === 1 ? "" : "s"}`, {
+        data_elements: config.dataNotices,
+      });
+    }
     for (const code of args.initialMarkets) writeJurisdiction(write, code);
     push({
       role: "assistant",
@@ -192,6 +200,13 @@ function seedProduct(p: {
   assuranceMethod?: AssuranceMethod;
   assuranceConfidence?: number;
   consentMethod?: ConsentMethod;
+  appealMethods?: Baseline["appealMethods"];
+  parentAssistance?: Baseline["parentAssistance"];
+  minAgeMode?: Baseline["minAgeMode"];
+  dataLiteMode?: boolean;
+  engineBaseline?: Baseline["engineBaseline"];
+  multiProductApproval?: boolean;
+  dataNotices?: string[];
   permissionKeys: string[];
   markets: string[];
   draftVersion: number;
@@ -216,9 +231,17 @@ function seedProduct(p: {
       assuranceMethod: p.assuranceMethod ?? "facial-estimation",
       assuranceConfidence: p.assuranceConfidence ?? 85,
       consentMethod: p.consentMethod ?? "email-id",
+      appealMethods: p.appealMethods ?? ["id-scan", "ta-consent"],
+      parentAssistance: p.parentAssistance ?? ["email-ta", "qr-code"],
+      minAgeMode: p.minAgeMode ?? "none",
+      customMinAge: 13,
+      dataLiteMode: p.dataLiteMode ?? false,
+      engineBaseline: p.engineBaseline ?? "best-practice",
+      multiProductApproval: p.multiProductApproval ?? false,
     },
     permissions: p.permissionKeys.map(permissionFromLibrary),
     jurisdictions: p.markets.map((m) => jurisdictionFromLibrary(m, p.permissionKeys)),
+    dataNotices: p.dataNotices ?? ["username", "device-id", "gameplay-activity"],
   };
   const later = p.laterSessions ?? [];
   const laterMarkets = new Set(later.flatMap((l) => l.markets));
@@ -266,9 +289,17 @@ export function blankProduct(): Product {
         assuranceMethod: "facial-estimation",
         assuranceConfidence: 85,
         consentMethod: "email-id",
+        appealMethods: ["id-scan", "ta-consent"],
+        parentAssistance: ["email-ta", "qr-code"],
+        minAgeMode: "none",
+        customMinAge: 13,
+        dataLiteMode: false,
+        engineBaseline: "best-practice",
+        multiProductApproval: false,
       },
       permissions: [],
       jurisdictions: [],
+      dataNotices: [],
     },
     draftVersion: 0,
     serverRevision: 0,
@@ -292,7 +323,8 @@ export const SEED_PRODUCTS: Product[] = [
     audience: "mixed",
     consentAge: 13,
     ageAssurance: "verified",
-    permissionKeys: ["chat", "ugc-sharing", "purchases", "friends"],
+    permissionKeys: ["online-multiplayer", "chat", "ugc-sharing", "custom-avatar", "purchases", "friends"],
+    dataNotices: ["username", "device-id", "gameplay-activity", "voice-recordings"],
     markets: ["GB", "BR", "AU"],
     draftVersion: 4,
     serverRevision: 9,
@@ -314,7 +346,8 @@ export const SEED_PRODUCTS: Product[] = [
     audience: "teens",
     consentAge: 13,
     ageAssurance: "verified",
-    permissionKeys: ["chat", "loot-boxes", "purchases", "friends"],
+    permissionKeys: ["online-multiplayer", "chat", "loot-boxes", "leaderboards", "purchases"],
+    dataNotices: ["username", "device-id", "gameplay-activity", "voice-recordings"],
     markets: ["BR", "GB", "AU"],
     draftVersion: 2,
     serverRevision: 5,
@@ -330,7 +363,9 @@ export const SEED_PRODUCTS: Product[] = [
     ageAssurance: "verified",
     assuranceMethod: "id-document",
     consentMethod: "email-id",
-    permissionKeys: ["ugc-sharing", "purchases"],
+    permissionKeys: ["ugc-sharing", "custom-avatar", "purchases"],
+    dataNotices: ["username", "photos-videos", "device-id"],
+    dataLiteMode: true,
     markets: ["US", "CA", "GB"],
     draftVersion: 6,
     serverRevision: 14,
@@ -349,7 +384,9 @@ export const SEED_PRODUCTS: Product[] = [
     consentAge: 13,
     ageAssurance: "declared",
     consentMethod: "email-only",
-    permissionKeys: ["friends", "targeted-ads", "purchases"],
+    permissionKeys: ["friends", "targeted-ads", "purchases", "public-profile"],
+    dataNotices: ["username", "email", "device-id", "payment-info"],
+    engineBaseline: "regulator-guidance",
     markets: ["US", "GB", "DE"],
     draftVersion: 11,
     serverRevision: 31,

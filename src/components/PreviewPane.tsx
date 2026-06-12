@@ -64,7 +64,7 @@ const CONSENT_METHOD_LABEL: Record<ProductConfig["baseline"]["consentMethod"], s
 /* Phone screen: the end-user age gate                               */
 /* ---------------------------------------------------------------- */
 
-function AgeGateWidget({
+export function AgeGateWidget({
   config,
   jurisdictionCode,
   testAge,
@@ -188,7 +188,7 @@ function MiniToggle({
   );
 }
 
-function ParentApprovalScreen({
+export function ParentApprovalScreen({
   config,
   jurisdictionCode,
   testAge,
@@ -292,7 +292,7 @@ function ParentApprovalScreen({
 /* Phone screen: age verification methods                            */
 /* ---------------------------------------------------------------- */
 
-function VerifyScreen({ config }: { config: ProductConfig }) {
+export function VerifyScreen({ config }: { config: ProductConfig }) {
   const { ageAssurance, assuranceMethod, assuranceConfidence } = config.baseline;
   const [picked, setPicked] = useState<string | null>(null);
 

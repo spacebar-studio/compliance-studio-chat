@@ -17,6 +17,7 @@ import {
 } from "./data/seeds";
 import {
   parseBrief,
+  type ParsedBrief,
   planMessage,
   summaryMessage,
   listNames,
@@ -27,6 +28,13 @@ import {
 import { JURISDICTIONS } from "./data/jurisdictions";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export type UiVersion = "v1" | "v2" | "v25" | "v3" | "v4";
+
+function storedUiVersion(): UiVersion {
+  const v = typeof sessionStorage !== "undefined" ? sessionStorage.getItem("cs-ui-version") : null;
+  return v === "v2" || v === "v25" || v === "v3" || v === "v4" ? v : "v1";
+}
 
 export interface LifecycleRun {
   target: "test" | "review";
@@ -53,15 +61,20 @@ interface StudioState {
   plan: Plan;
   upgradeOpen: boolean;
   previewOpen: boolean;
+  /** which product-experience exploration is active */
+  uiVersion: UiVersion;
 
   lifecycle: Record<string, LifecycleRun | undefined>;
   editing: Record<string, EditingState | undefined>;
   previewRuntime: Record<string, PreviewRuntime>;
   previewParams: Record<string, { jurisdiction: string; testAge: number }>;
   assistantBusy: Record<string, boolean>;
+  /** a parsed brief waiting on the market question */
+  pendingBrief: Record<string, ParsedBrief | undefined>;
 
   select: (id: string) => void;
   setView: (v: View) => void;
+  setUiVersion: (v: UiVersion) => void;
   setUpgradeOpen: (open: boolean) => void;
   setPreviewOpen: (open: boolean) => void;
   newProduct: () => void;
@@ -192,14 +205,20 @@ export const useStudio = create<StudioState>((set, get) => {
       : { tier: "sandbox", subscriptionsTotal: 2, subscriptionsUsed: 2 },
     upgradeOpen: false,
     previewOpen: false,
+    uiVersion: storedUiVersion(),
     lifecycle: {},
     editing: {},
     previewRuntime: {},
     previewParams: {},
     assistantBusy: {},
+    pendingBrief: {},
 
     select: (id) => set({ selectedId: id, view: get().products[id].configured ? get().view : "build" }),
     setView: (view) => set({ view }),
+    setUiVersion: (uiVersion) => {
+      sessionStorage.setItem("cs-ui-version", uiVersion);
+      set({ uiVersion });
+    },
     setUpgradeOpen: (upgradeOpen) => set({ upgradeOpen }),
     setPreviewOpen: (previewOpen) => set({ previewOpen }),
 
@@ -229,6 +248,7 @@ export const useStudio = create<StudioState>((set, get) => {
         previewRuntime: {},
         previewParams: {},
         assistantBusy: {},
+        pendingBrief: {},
       });
     },
 
@@ -393,7 +413,30 @@ export const useStudio = create<StudioState>((set, get) => {
         return;
       }
 
-      const brief = parseBrief(text);
+      // A market answer to the pending question completes the stashed brief.
+      const stashed = get().pendingBrief[productId];
+      let brief = parseBrief(text);
+      if (stashed) {
+        const codes = parseMarketCodes(text);
+        if (codes.length > 0) {
+          brief = { ...stashed, markets: codes, marketsExplicit: true };
+          set((s) => ({ pendingBrief: { ...s.pendingBrief, [productId]: undefined } }));
+        } else {
+          await sleep(600);
+          set((s) =>
+            updateProduct(s, productId, (p) =>
+              pushChat(p, {
+                id: uid("msg"),
+                role: "assistant",
+                kind: "text",
+                text: `I didn't catch a market I know. Try country names — "UK and Brazil", "the US, Japan and France". I currently cover ${Object.values(JURISDICTIONS).map((j) => j.name).join(", ")}.`,
+              })
+            )
+          );
+          set((s) => ({ assistantBusy: { ...s.assistantBusy, [productId]: false } }));
+          return;
+        }
+      }
 
       // Not a brief at all (a question, a greeting): answer, don't configure.
       if (!brief) {
@@ -412,6 +455,26 @@ export const useStudio = create<StudioState>((set, get) => {
         return;
       }
 
+      if (!brief.marketsExplicit) {
+        await sleep(800);
+        set((s) =>
+          updateProduct(s, productId, (p) =>
+            pushChat(p, {
+              id: uid("msg"),
+              role: "assistant",
+              kind: "text",
+              text: `${brief.name} reads as a ${brief.audience === "mixed" ? "mixed-audience" : brief.audience} ${brief.category.toLowerCase()}. One thing before I write anything: which markets are you launching in first? That decides the consent ages and per-market rules I pull from neimo.`,
+            })
+          )
+        );
+        set((s) => ({
+          pendingBrief: { ...s.pendingBrief, [productId]: brief },
+          assistantBusy: { ...s.assistantBusy, [productId]: false },
+        }));
+        return;
+      }
+
+      const finalBrief = brief;
       const thinkingId = uid("msg");
       set((s) =>
         updateProduct(s, productId, (p) =>
@@ -419,7 +482,7 @@ export const useStudio = create<StudioState>((set, get) => {
             id: thinkingId,
             role: "assistant",
             kind: "thinking",
-            text: `Consulting neimo for ${listNames(brief.markets)}`,
+            text: `Consulting neimo for ${listNames(finalBrief.markets)}`,
           })
         )
       );
@@ -488,6 +551,18 @@ export const useStudio = create<StudioState>((set, get) => {
             assuranceMethod: brief.assuranceMethod,
             assuranceConfidence: brief.assuranceConfidence,
             consentMethod: brief.consentMethod,
+            appealMethods: brief.markets.includes("US")
+              ? ["id-scan", "ta-consent", "ssn-us"]
+              : ["id-scan", "ta-consent"],
+            parentAssistance:
+              brief.audience === "children"
+                ? ["email-ta", "qr-code", "otp-code"]
+                : ["email-ta", "qr-code"],
+            minAgeMode: "none",
+            customMinAge: 13,
+            dataLiteMode: brief.audience === "children",
+            engineBaseline: "best-practice",
+            multiProductApproval: false,
           },
         },
       }));
@@ -504,6 +579,21 @@ export const useStudio = create<StudioState>((set, get) => {
       );
       await sleep(850);
       confirmReceipt(productId, r3, (p) => ({ ...p, config: { ...p.config, permissions: perms } }));
+      await sleep(450);
+
+      // save_data_notices
+      const rDn = addReceipt(
+        productId,
+        "save_data_notices",
+        `Declared ${brief.dataNotices.length} collected data element${brief.dataNotices.length === 1 ? "" : "s"}`,
+        { data_elements: brief.dataNotices },
+        { inChat: true }
+      );
+      await sleep(750);
+      confirmReceipt(productId, rDn, (p) => ({
+        ...p,
+        config: { ...p.config, dataNotices: brief.dataNotices },
+      }));
       await sleep(450);
 
       // save_jurisdiction per market

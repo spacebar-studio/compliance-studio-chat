@@ -12,6 +12,9 @@ export interface ParsedBrief {
   assuranceConfidence: number;
   consentMethod: ConsentMethod;
   defaultConsentAge: number;
+  dataNotices: string[];
+  /** false when the brief named no markets and the assistant should ask */
+  marketsExplicit: boolean;
 }
 
 const MARKET_PATTERNS: [RegExp, string][] = [
@@ -28,12 +31,28 @@ const MARKET_PATTERNS: [RegExp, string][] = [
 
 const PERMISSION_PATTERNS: [RegExp, string][] = [
   [/\b(chat|voice|messaging|talk)\b/i, "chat"],
+  [/\b(multiplayer|online play|pvp|co-?op)\b/i, "online-multiplayer"],
+  [/\b(leaderboard|ranking|rankings)\b/i, "leaderboards"],
+  [/\b(guild|clan|groups?)\b/i, "join-groups"],
+  [/\b(profile)\b/i, "public-profile"],
+  [/\b(avatar)\b/i, "custom-avatar"],
+  [/\b(username)\b/i, "custom-username"],
   [/\bloot\s?box/i, "loot-boxes"],
   [/\b(targeted ads|advertis|ad-supported|ads)\b/i, "targeted-ads"],
   [/\b(ugc|sharing|share|user-generated|publish)\b/i, "ugc-sharing"],
   [/\b(purchase|in-app|iap|shop|spend|paid)\b/i, "purchases"],
   [/\b(friend|social|feed|follow)\b/i, "friends"],
 ];
+
+/** Data elements implied by the permission set, for the Data Notices write. */
+export function deriveDataNotices(permissionKeys: string[]): string[] {
+  const out = new Set<string>(["username", "device-id", "gameplay-activity"]);
+  if (permissionKeys.includes("chat")) out.add("voice-recordings");
+  if (permissionKeys.includes("ugc-sharing")) out.add("photos-videos");
+  if (permissionKeys.includes("purchases") || permissionKeys.includes("loot-boxes")) out.add("payment-info");
+  if (permissionKeys.includes("targeted-ads")) out.add("email");
+  return [...out];
+}
 
 export function parseMarketCodes(text: string): string[] {
   return MARKET_PATTERNS.filter(([re]) => re.test(text)).map(([, code]) => code);
@@ -82,18 +101,21 @@ export function parseBrief(text: string): ParsedBrief | null {
   const ageAssurance: "declared" | "verified" =
     audience === "children" || audience === "teens" || risky ? "verified" : "declared";
 
+  const keys = permissionKeys.length ? permissionKeys : ["friends"];
   return {
     name,
     category,
     audience,
     markets: markets.length ? markets : ["GB", "US"],
-    permissionKeys: permissionKeys.length ? permissionKeys : ["friends"],
+    permissionKeys: keys,
     ageAssurance,
     // Children-heavy audiences get the stronger guardian proof by default.
     assuranceMethod: "facial-estimation",
     assuranceConfidence: 85,
     consentMethod: audience === "children" ? "email-id" : risky ? "email-id" : "email-only",
     defaultConsentAge: 13,
+    dataNotices: deriveDataNotices(keys),
+    marketsExplicit: markets.length > 0,
   };
 }
 

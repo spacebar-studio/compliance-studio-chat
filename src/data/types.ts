@@ -8,6 +8,10 @@ export interface Permission {
   description: string;
   minAge: number;
   managedBy: "guardian" | "user";
+  /** Social, Communication, Commerce, Advertising */
+  category: string;
+  /** the product can't function without it; consent screens say so */
+  essential: boolean;
 }
 
 export interface JurisdictionOverride {
@@ -28,6 +32,17 @@ export type AssuranceMethod = "facial-estimation" | "id-document";
 /** How a guardian proves they are an adult when granting consent. */
 export type ConsentMethod = "email-id" | "credit-card" | "email-only";
 
+/** Methods a user can dispute an age result with (age appeal). */
+export type AppealMethod = "credit-card" | "id-scan" | "ta-consent" | "ssn-us";
+
+/** Ways a child can reach their trusted adult from the gate. */
+export type ParentAssistance = "email-ta" | "qr-code" | "otp-code";
+
+export type MinAgeMode = "none" | "civil" | "digital-consent" | "custom";
+
+/** GCE engine global baseline strictness. */
+export type EngineBaseline = "best-practice" | "regulator-guidance";
+
 export interface Baseline {
   audience: Audience;
   defaultConsentAge: number;
@@ -37,6 +52,16 @@ export interface Baseline {
   /** facial-estimation confidence floor, 75-99 */
   assuranceConfidence: number;
   consentMethod: ConsentMethod;
+  appealMethods: AppealMethod[];
+  parentAssistance: ParentAssistance[];
+  /** product access: global minimum-age restriction */
+  minAgeMode: MinAgeMode;
+  customMinAge: number;
+  /** access while waiting for trusted-adult consent, minimal data */
+  dataLiteMode: boolean;
+  engineBaseline: EngineBaseline;
+  /** surface this product in Family Portal pre-approval suggestions */
+  multiProductApproval: boolean;
 }
 
 export interface ProductConfig {
@@ -46,6 +71,8 @@ export interface ProductConfig {
   baseline: Baseline;
   permissions: Permission[];
   jurisdictions: JurisdictionConfig[];
+  /** data elements collected, disclosed to trusted adults */
+  dataNotices: string[];
 }
 
 export interface EnvState {

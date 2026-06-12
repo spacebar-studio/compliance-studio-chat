@@ -154,6 +154,60 @@ await shot(page, "17-narrow-overlay");
 await page.keyboard.press("Escape");
 await page.waitForTimeout(400);
 
+// 10c. Exploration v2 — workbench: chat dock + build/configure/preview
+await page.setViewportSize({ width: 1560, height: 940 });
+await page.waitForTimeout(300);
+await page.getByRole("button", { name: "v2 · Workbench" }).click();
+await page.waitForTimeout(800);
+await shot(page, "19-v2-build");
+await page.getByRole("tab", { name: "Configure" }).click();
+await page.waitForTimeout(500);
+await shot(page, "19b-v2-configure");
+await page.getByRole("tab", { name: "Preview" }).click();
+await page.waitForTimeout(500);
+await page.getByRole("button", { name: "Tablet", exact: true }).click();
+await page.waitForTimeout(700);
+await shot(page, "19c-v2-preview-tablet");
+
+// 10c2. Exploration v2.5 — chat-as-build, configure read-only -> Edit
+await page.getByRole("button", { name: "v25 · Workbench 2.5" }).click();
+await page.waitForTimeout(700);
+await shot(page, "19d-v25-build");
+await page.getByRole("tab", { name: "Configure" }).click();
+await page.waitForTimeout(500);
+await shot(page, "19e-v25-readonly");
+await page.getByRole("button", { name: "Edit" }).click();
+await page.waitForTimeout(500);
+await shot(page, "19f-v25-edit");
+await page.getByRole("button", { name: "Done" }).click();
+await page.waitForTimeout(300);
+
+// 10d. Exploration v3 — the agent with the app inside it
+await page.getByRole("button", { name: "v3 · Agent" }).click();
+await page.waitForTimeout(800);
+await shot(page, "20-v3-agent");
+await page.getByLabel("Ask your agent").fill("Add France as a launch market");
+await page.keyboard.press("Enter");
+await page.waitForTimeout(4200);
+await shot(page, "20b-v3-agent-write");
+
+// 10e. Exploration v4 — manifest: edit, plan, apply
+await page.getByRole("button", { name: "v4 · Manifest" }).click();
+await page.waitForTimeout(700);
+const manifest = page.getByLabel("Compliance manifest");
+const json = (await manifest.inputValue()).replace('"consent_age": 13', '"consent_age": 14');
+await manifest.fill(json);
+await page.getByRole("button", { name: "Plan", exact: true }).click();
+await page.waitForTimeout(500);
+await shot(page, "21-v4-plan");
+await page.getByRole("button", { name: /Apply \d+ change/ }).click();
+await page.waitForTimeout(1500);
+await shot(page, "21b-v4-applied");
+
+// Back to v1 for the reset test
+await page.getByRole("button", { name: "v1 · Studio" }).click();
+await page.waitForTimeout(500);
+
 // 10b. Reset demo: two-step confirm, reload, welcome cover returns
 await page.getByRole("button", { name: "Reset demo" }).click();
 await page.waitForTimeout(300);
